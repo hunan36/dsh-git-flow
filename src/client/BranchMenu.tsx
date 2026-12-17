@@ -182,7 +182,9 @@ export function BranchMenu(props: BranchMenuProps) {
   return (
     <>
       <span ref={anchorRef} style={anchorStyle}>
-        <Tooltip label={[tooltip, ...hints].join(' · ')}>
+        {/* The composer seat is a containing block for fixed descendants
+            (will-change/container-type), so the bubble must portal to body. */}
+        <Tooltip label={[tooltip, ...hints].join(' · ')} portal>
           <Pill
             onClick={() => { props.onOpenChange(!open) }}
             aria-label={[tooltip, ...hints].join(' · ')}
