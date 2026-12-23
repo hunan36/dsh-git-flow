@@ -199,7 +199,7 @@ export declare class GitFlow extends Service {
     initDevelop(sessionId: string): Promise<GitStatusView>;
     /**
      * Finish the current flow branch: merge it back (`--no-ff`), tag a release or
-     * hotfix, write its version, push, and delete the branch.
+     * hotfix, write its version, push, and delete the branch locally and on origin.
      *
      * Every check that can fail without side effects runs first: the worktree is
      * clean, the merge would not conflict, and the tag is free. Past that point

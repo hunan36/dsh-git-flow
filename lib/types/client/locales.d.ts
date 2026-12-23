@@ -69,7 +69,7 @@ declare const zh: {
     readonly 'finish.tag': "创建标签 {tag}";
     readonly 'finish.version': "把 package.json 版本改为 {version}";
     readonly 'finish.push': "推送分支与标签到 origin";
-    readonly 'finish.delete': "删除已完成的本地分支";
+    readonly 'finish.delete': "删除已完成的分支（本地与 origin）";
     readonly 'finish.versionLabel': "版本号";
     readonly 'finish.submit': "完成并合并";
     readonly 'finish.tagExists': "标签 {tag} 已存在，请先改用其它版本号";
@@ -79,6 +79,8 @@ declare const zh: {
     readonly 'finish.tagCreated': "已创建标签 {tag}";
     readonly 'finish.versionWritten': "已提交版本号 {version}";
     readonly 'finish.deleted': "已删除本地分支";
+    readonly 'finish.remoteDeleted': "已删除远程分支 origin/{branch}";
+    readonly 'finish.remoteDeleteFail': "{branch} 已合并并推送，但删除远程分支失败：{detail}";
     readonly 'finish.pushFail': "推送失败：{detail}";
     readonly 'checkout.done': "已切换到 {branch}";
     readonly 'checkout.dirtyTitle': "工作区有未提交改动";
@@ -235,7 +237,7 @@ export declare const gitFlowLocale: {
         readonly 'finish.tag': "创建标签 {tag}";
         readonly 'finish.version': "把 package.json 版本改为 {version}";
         readonly 'finish.push': "推送分支与标签到 origin";
-        readonly 'finish.delete': "删除已完成的本地分支";
+        readonly 'finish.delete': "删除已完成的分支（本地与 origin）";
         readonly 'finish.versionLabel': "版本号";
         readonly 'finish.submit': "完成并合并";
         readonly 'finish.tagExists': "标签 {tag} 已存在，请先改用其它版本号";
@@ -245,6 +247,8 @@ export declare const gitFlowLocale: {
         readonly 'finish.tagCreated': "已创建标签 {tag}";
         readonly 'finish.versionWritten': "已提交版本号 {version}";
         readonly 'finish.deleted': "已删除本地分支";
+        readonly 'finish.remoteDeleted': "已删除远程分支 origin/{branch}";
+        readonly 'finish.remoteDeleteFail': "{branch} 已合并并推送，但删除远程分支失败：{detail}";
         readonly 'finish.pushFail': "推送失败：{detail}";
         readonly 'checkout.done': "已切换到 {branch}";
         readonly 'checkout.dirtyTitle': "工作区有未提交改动";
@@ -339,7 +343,7 @@ export declare const gitFlowLocale: {
         readonly 'error.copyFail': "复制失败";
         readonly 'error.close': "关闭";
     };
-    en: Record<"chip.tooltip" | "chip.tooltip.clean" | "chip.aheadBehind" | "chip.unpushed" | "chip.repo" | "menu.search" | "menu.repo" | "menu.noRemote" | "menu.local" | "menu.remote" | "menu.empty" | "menu.loading" | "menu.newBranch" | "menu.commit" | "menu.push" | "menu.pull" | "menu.refresh" | "menu.startFlow" | "menu.finishFlow" | "menu.contextCheckout" | "menu.contextMerge" | "menu.contextMergeCurrent" | "menu.contextRebase" | "menu.contextFetch" | "menu.contextPushTracked" | "menu.contextPushTrackedNone" | "menu.contextPushTo" | "menu.contextRename" | "menu.contextDelete" | "menu.contextCopy" | "menu.contextCopyDone" | "menu.contextCopyFail" | "menu.contextHint" | "menu.copyRepoPath" | "menu.copyRepoPathDone" | "flow.feature" | "flow.release" | "flow.hotfix" | "flow.badge" | "start.title" | "start.description" | "start.kind" | "start.name" | "start.placeholder" | "start.submit" | "start.done" | "start.needName" | "start.base" | "start.versionHint" | "initDevelop.title" | "initDevelop.description" | "initDevelop.submit" | "initDevelop.done" | "finish.title" | "finish.description" | "finish.mergeInto" | "finish.tag" | "finish.version" | "finish.push" | "finish.delete" | "finish.versionLabel" | "finish.submit" | "finish.tagExists" | "finish.done" | "finish.partial" | "finish.merged" | "finish.tagCreated" | "finish.versionWritten" | "finish.deleted" | "finish.pushFail" | "checkout.done" | "checkout.dirtyTitle" | "checkout.dirtyBody" | "checkout.force" | "create.title" | "create.description" | "create.name" | "create.placeholder" | "create.submit" | "create.done" | "commit.title" | "commit.description" | "commit.files" | "commit.selectAll" | "commit.message" | "commit.messageLanguage" | "commit.messagePlaceholder" | "commit.generate" | "commit.regenerate" | "commit.generating" | "commit.push" | "commit.commit" | "commit.commitPush" | "commit.cancel" | "commit.discard" | "commit.discardTitle" | "commit.discardBody" | "commit.discardDone" | "commit.discardOne" | "commit.resize" | "commit.none" | "commit.needMessage" | "commit.selected" | "commit.noUpstream" | "commit.fallback" | "commit.staleHost" | "commit.fallbackReason" | "commit.done" | "commit.pushDone" | "commit.pushFail" | "merge.upToDate" | "merge.fastForward" | "merge.merge" | "push.done" | "pull.done" | "rebase.title" | "rebase.description" | "rebase.submit" | "rebase.done" | "rename.title" | "rename.description" | "rename.name" | "rename.placeholder" | "rename.submit" | "rename.done" | "delete.title" | "delete.description" | "delete.submit" | "delete.forceTitle" | "delete.forceDescription" | "delete.force" | "delete.done" | "pushTo.title" | "pushTo.description" | "pushTo.remote" | "pushTo.branch" | "pushTo.placeholder" | "pushTo.submit" | "pushTo.empty" | "pushTo.done" | "pushTracked.done" | "fetch.done" | "status.clean" | "status.conflict" | "error.notRepository" | "error.notInstalled" | "error.timeout" | "error.noRoute" | "error.detached" | "error.noFiles" | "error.invalid" | "error.failed" | "error.developMissing" | "error.mergeConflict" | "error.rebaseConflict" | "error.branchNotMerged" | "error.tagExists" | "error.gitflowBranchRequired" | "error.copy" | "error.copied" | "error.copyFail" | "error.close", string>;
+    en: Record<"chip.tooltip" | "chip.tooltip.clean" | "chip.aheadBehind" | "chip.unpushed" | "chip.repo" | "menu.search" | "menu.repo" | "menu.noRemote" | "menu.local" | "menu.remote" | "menu.empty" | "menu.loading" | "menu.newBranch" | "menu.commit" | "menu.push" | "menu.pull" | "menu.refresh" | "menu.startFlow" | "menu.finishFlow" | "menu.contextCheckout" | "menu.contextMerge" | "menu.contextMergeCurrent" | "menu.contextRebase" | "menu.contextFetch" | "menu.contextPushTracked" | "menu.contextPushTrackedNone" | "menu.contextPushTo" | "menu.contextRename" | "menu.contextDelete" | "menu.contextCopy" | "menu.contextCopyDone" | "menu.contextCopyFail" | "menu.contextHint" | "menu.copyRepoPath" | "menu.copyRepoPathDone" | "flow.feature" | "flow.release" | "flow.hotfix" | "flow.badge" | "start.title" | "start.description" | "start.kind" | "start.name" | "start.placeholder" | "start.submit" | "start.done" | "start.needName" | "start.base" | "start.versionHint" | "initDevelop.title" | "initDevelop.description" | "initDevelop.submit" | "initDevelop.done" | "finish.title" | "finish.description" | "finish.mergeInto" | "finish.tag" | "finish.version" | "finish.push" | "finish.delete" | "finish.versionLabel" | "finish.submit" | "finish.tagExists" | "finish.done" | "finish.partial" | "finish.merged" | "finish.tagCreated" | "finish.versionWritten" | "finish.deleted" | "finish.remoteDeleted" | "finish.remoteDeleteFail" | "finish.pushFail" | "checkout.done" | "checkout.dirtyTitle" | "checkout.dirtyBody" | "checkout.force" | "create.title" | "create.description" | "create.name" | "create.placeholder" | "create.submit" | "create.done" | "commit.title" | "commit.description" | "commit.files" | "commit.selectAll" | "commit.message" | "commit.messageLanguage" | "commit.messagePlaceholder" | "commit.generate" | "commit.regenerate" | "commit.generating" | "commit.push" | "commit.commit" | "commit.commitPush" | "commit.cancel" | "commit.discard" | "commit.discardTitle" | "commit.discardBody" | "commit.discardDone" | "commit.discardOne" | "commit.resize" | "commit.none" | "commit.needMessage" | "commit.selected" | "commit.noUpstream" | "commit.fallback" | "commit.staleHost" | "commit.fallbackReason" | "commit.done" | "commit.pushDone" | "commit.pushFail" | "merge.upToDate" | "merge.fastForward" | "merge.merge" | "push.done" | "pull.done" | "rebase.title" | "rebase.description" | "rebase.submit" | "rebase.done" | "rename.title" | "rename.description" | "rename.name" | "rename.placeholder" | "rename.submit" | "rename.done" | "delete.title" | "delete.description" | "delete.submit" | "delete.forceTitle" | "delete.forceDescription" | "delete.force" | "delete.done" | "pushTo.title" | "pushTo.description" | "pushTo.remote" | "pushTo.branch" | "pushTo.placeholder" | "pushTo.submit" | "pushTo.empty" | "pushTo.done" | "pushTracked.done" | "fetch.done" | "status.clean" | "status.conflict" | "error.notRepository" | "error.notInstalled" | "error.timeout" | "error.noRoute" | "error.detached" | "error.noFiles" | "error.invalid" | "error.failed" | "error.developMissing" | "error.mergeConflict" | "error.rebaseConflict" | "error.branchNotMerged" | "error.tagExists" | "error.gitflowBranchRequired" | "error.copy" | "error.copied" | "error.copyFail" | "error.close", string>;
 };
 /** Every copy key of the `gitFlow` namespace. */
 export type GitFlowKey = keyof typeof zh;

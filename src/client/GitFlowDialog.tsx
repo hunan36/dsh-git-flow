@@ -193,10 +193,12 @@ export function FinishFlowDialog(props: FinishFlowDialogProps) {
       const done = await gitApi.finishFlow({ sessionId, version: isRelease && version.trim().length > 0 ? version.trim() : undefined })
       if (done.failure !== undefined) {
         // Local facts survive a failed push, so say so rather than reporting a clean failure.
-        props.notify(t('finish.partial', { branch: done.branch, detail: done.failure.detail }), true)
+        const key = done.failure.id === 'delete-remote' ? 'finish.remoteDeleteFail' : 'finish.partial'
+        props.notify(t(key, { branch: done.branch, detail: done.failure.detail }), true)
       } else {
         const parts = [t('finish.merged', { targets: done.mergedInto.join(', ') })]
         if (done.tag !== undefined) parts.push(t('finish.tagCreated', { tag: done.tag }))
+        if (done.remoteDeleted) parts.push(t('finish.remoteDeleted', { branch: done.branch }))
         if (done.deleted) parts.push(t('finish.deleted'))
         props.notify(`${t('finish.done', { branch: done.branch })} · ${parts.join(' · ')}`)
       }

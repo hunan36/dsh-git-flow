@@ -233,8 +233,10 @@ export interface GitFlowFinishView {
   version?: string
   /** Commits and tags git confirmed as pushed. */
   pushed: string[]
-  /** True when the finished branch was deleted. */
+  /** True when the finished branch was deleted locally. */
   deleted: boolean
+  /** True when the finished branch was deleted on origin. */
+  remoteDeleted: boolean
   /** Steps that did not complete; the run stops at the first one. */
   failure?: GitFlowStepView
 }
