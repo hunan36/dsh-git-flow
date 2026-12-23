@@ -711,11 +711,24 @@ export class GitFlow extends Service {
       }
     }
 
-    // The branch is only deleted with `-d`, so an unmerged branch is refused by git.
+    // The branch is only deleted with `-d`, so an unmerged branch is refused by
+    // git. If the user checked the flow branch back out while the pushes were
+    // in flight, return to the merged target first: git refuses to delete the
+    // checked-out branch, which used to leave a stale local branch behind.
     let deleted = false
     if (failure === undefined) {
-      const removed = await this.git.run(repo, ['branch', '-d', branch])
-      deleted = removed.exitCode === 0
+      const head = (await this.git.run(repo, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).stdout.trim()
+      if (head === branch) {
+        const switched = await this.git.run(repo, ['switch', layout.develop])
+        if (switched.exitCode !== 0) {
+          failure = { id: 'delete-local', detail: describeFailure(['switch', layout.develop], switched), ok: false }
+        }
+      }
+      if (failure === undefined) {
+        const removed = await this.git.run(repo, ['branch', '-d', branch])
+        if (removed.exitCode === 0) deleted = true
+        else failure = { id: 'delete-local', detail: describeFailure(['branch', '-d', branch], removed), ok: false }
+      }
     }
     return {
       kind,
