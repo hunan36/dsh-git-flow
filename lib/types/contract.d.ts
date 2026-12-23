@@ -27,6 +27,8 @@ export interface GitFileView {
 export interface GitStatusView {
     /** Repository top level, display only. */
     repo: string;
+    /** Fetch URL of the branch's remote, falling back to origin, then the first remote. */
+    remoteUrl?: string;
     /** Branch name, or `'(detached)'` / `'(unknown)'`. */
     head: string;
     detached: boolean;
@@ -193,8 +195,10 @@ export interface GitFlowFinishView {
     version?: string;
     /** Commits and tags git confirmed as pushed. */
     pushed: string[];
-    /** True when the finished branch was deleted. */
+    /** True when the finished branch was deleted locally. */
     deleted: boolean;
+    /** True when the finished branch was deleted on origin. */
+    remoteDeleted: boolean;
     /** Steps that did not complete; the run stops at the first one. */
     failure?: GitFlowStepView;
 }

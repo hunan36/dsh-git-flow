@@ -136,6 +136,10 @@ export declare class GitFlow extends Service {
      * @param sessionId - session whose workspace backs the repository.
      */
     remotes(sessionId: string): Promise<GitRemotesView>;
+    /** Fetch URLs keyed by remote name, in git's own order. */
+    private remoteUrls;
+    /** Remote URL for `head`: its configured remote, else origin, else the first. */
+    private remoteUrl;
     /**
      * Throw away the worktree and index changes for the selected paths: tracked
      * paths go back to HEAD (a staged addition is removed from the index and from
@@ -195,7 +199,7 @@ export declare class GitFlow extends Service {
     initDevelop(sessionId: string): Promise<GitStatusView>;
     /**
      * Finish the current flow branch: merge it back (`--no-ff`), tag a release or
-     * hotfix, write its version, push, and delete the branch.
+     * hotfix, write its version, push, and delete the branch locally and on origin.
      *
      * Every check that can fail without side effects runs first: the worktree is
      * clean, the merge would not conflict, and the tag is free. Past that point

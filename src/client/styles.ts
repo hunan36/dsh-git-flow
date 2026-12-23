@@ -62,6 +62,15 @@ const CSS = `
 .dsh-git-flow-file-action:focus-visible {
   opacity: 1;
 }
+.dsh-git-flow-repo-row {
+  background: transparent;
+}
+.dsh-git-flow-repo-row:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.10));
+}
+.dsh-git-flow-error-action:hover {
+  opacity: 0.8;
+}
 `
 
 /**

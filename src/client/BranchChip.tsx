@@ -2,7 +2,9 @@
  * The composer-tool-row entry: owns the session's git status, the branch menu,
  * the three dialog surfaces, and the toast. Everything below it is presentational.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { CSSProperties } from 'react'
 import { IconWarningOutlineRegular, Toast, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import type { GitBranchesView, GitFlowStateView, GitMergeMode, GitRemotesView, GitStatusView } from '../contract.ts'
@@ -32,7 +34,7 @@ type Dialog =
   | { kind: 'delete'; branch: string }
   | { kind: 'push-to'; branch: string }
 
-/** One transient banner; `seq` keys the Toast so a repeat restarts its cycle. */
+/** One queued notification; `seq` keys it so a repeat starts a fresh banner. */
 interface Banner {
   seq: number
   text: string
@@ -60,10 +62,18 @@ export function GitFlowChip({ sessionId, t }: GitFlowChipProps) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<Dialog | undefined>(undefined)
-  const [banner, setBanner] = useState<Banner | undefined>(undefined)
+  // Notifications queue instead of replacing each other: a failure stays until
+  // the user copies or dismisses it, and the next one waits its turn.
+  const [banners, setBanners] = useState<Banner[]>([])
+  const nextSeq = useRef(0)
 
   const notify = useCallback((text: string, failed = false) => {
-    setBanner({ seq: Date.now() + Math.random(), text, failed })
+    nextSeq.current += 1
+    setBanners((queue) => [...queue, { seq: nextSeq.current, text, failed }])
+  }, [])
+
+  const dismissBanner = useCallback(() => {
+    setBanners((queue) => queue.slice(1))
   }, [])
 
   const loadStatus = useCallback(async () => {
@@ -209,6 +219,12 @@ export function GitFlowChip({ sessionId, t }: GitFlowChipProps) {
     notify(copied ? t('menu.contextCopyDone', { branch: name }) : t('menu.contextCopyFail'), !copied)
   }
 
+  /** Copy the repository root from the menu header. */
+  const copyRepoPath = async (path: string) => {
+    const copied = await writeClipboard(path)
+    notify(copied ? t('menu.copyRepoPathDone') : t('menu.contextCopyFail'), !copied)
+  }
+
   const checkout = async (name: string) => {
     if (name === status?.head) return
     setBusy(true)
@@ -226,6 +242,8 @@ export function GitFlowChip({ sessionId, t }: GitFlowChipProps) {
   }
 
   if (hidden || status === undefined) return null
+
+  const banner = banners[0]
 
   return (
     <>
@@ -246,6 +264,7 @@ export function GitFlowChip({ sessionId, t }: GitFlowChipProps) {
         onRenameBranch={(name) => { setDialog({ kind: 'rename', branch: name }) }}
         onDeleteBranch={(name) => { setDialog({ kind: 'delete', branch: name }) }}
         onCopyBranchName={(name) => { void copyBranchName(name) }}
+        onCopyRepoPath={(path) => { void copyRepoPath(path) }}
         onNewBranch={() => { setDialog({ kind: 'new' }) }}
         onCommit={() => {
           // The panel lists whatever status it was opened with, and files can
@@ -376,14 +395,107 @@ export function GitFlowChip({ sessionId, t }: GitFlowChipProps) {
           onClose={() => { setDialog(undefined) }}
         />
       )}
-      {banner !== undefined && (
-        <Toast
-          key={banner.seq}
-          text={banner.text}
-          icon={banner.failed ? <IconWarningOutlineRegular size={14} /> : undefined}
-          onDone={() => { setBanner(undefined) }}
-        />
-      )}
+      {banner !== undefined && (banner.failed ? (
+        <ErrorBanner key={banner.seq} t={t} text={banner.text} onDismiss={dismissBanner} />
+      ) : (
+        <Toast key={banner.seq} text={banner.text} onDone={dismissBanner} />
+      ))}
     </>
   )
+}
+
+/**
+ * A failure stays on screen until the user copies or dismisses it; unlike the
+ * success toast it never fades, so a long git error can be read and copied.
+ */
+function ErrorBanner({ t, text, onDismiss }: { t: TranslateNS<'gitFlow'>; text: string; onDismiss: () => void }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copy = async () => {
+    setCopyState(await writeClipboard(text) ? 'copied' : 'failed')
+  }
+  return createPortal(
+    <div role="alert" style={errorBannerStyle}>
+      <span style={errorIconStyle}><IconWarningOutlineRegular size={16} /></span>
+      <div style={errorTextStyle}>{text}</div>
+      <div style={errorActionsStyle}>
+        <button
+          type="button"
+          className="dsh-git-flow-error-action"
+          style={errorActionStyle}
+          onClick={() => { void copy() }}
+        >
+          {t(copyState === 'copied' ? 'error.copied' : copyState === 'failed' ? 'error.copyFail' : 'error.copy')}
+        </button>
+        <button
+          type="button"
+          className="dsh-git-flow-error-action"
+          style={errorActionStyle}
+          onClick={onDismiss}
+        >
+          {t('error.close')}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+/**
+ * Mirrors the Toast primitive's frame and tokens, but the body scrolls, the
+ * text is selectable monospace, and it never times out.
+ */
+const errorBannerStyle: CSSProperties = {
+  position: 'fixed',
+  top: 40,
+  left: '50%',
+  transform: 'translateX(-50%)',
+  zIndex: 1100,
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 10,
+  width: 'max-content',
+  maxWidth: 'min(640px, calc(100vw - 48px))',
+  padding: '12px 16px',
+  borderRadius: 'var(--dsw-radius-lg, 12px)',
+  background: 'var(--dsw-alias-toast-bg)',
+  color: 'var(--dsw-alias-toast-label)',
+  boxShadow: 'var(--dsw-shadow-lv3)',
+}
+const errorIconStyle: CSSProperties = {
+  display: 'grid',
+  placeItems: 'center',
+  flex: 'none',
+  paddingTop: 3,
+  color: 'var(--dsw-alias-state-warn-label)',
+}
+const errorTextStyle: CSSProperties = {
+  flex: '1 1 auto',
+  minWidth: 0,
+  maxHeight: '40vh',
+  overflowY: 'auto',
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+  fontFamily: 'var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
+  fontSize: 12.5,
+  lineHeight: '20px',
+  userSelect: 'text',
+  cursor: 'text',
+}
+const errorActionsStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  flex: 'none',
+  gap: 2,
+}
+const errorActionStyle: CSSProperties = {
+  padding: '2px 4px',
+  border: 'none',
+  background: 'none',
+  color: 'var(--dsw-static-deepseek-400)',
+  font: 'inherit',
+  fontSize: 13,
+  lineHeight: '20px',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
 }

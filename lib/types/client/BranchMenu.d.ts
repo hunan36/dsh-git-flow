@@ -29,6 +29,8 @@ export interface BranchMenuProps {
     onDeleteBranch: (name: string) => void;
     /** Copy a branch name to the clipboard. */
     onCopyBranchName: (name: string) => void;
+    /** Copy the repository root path to the clipboard. */
+    onCopyRepoPath: (path: string) => void;
     onNewBranch: () => void;
     onCommit: () => void;
     /** Push what is already committed, without opening the commit panel. */

@@ -125,6 +125,7 @@ export class GitFlow extends Service {
     const files = dedupeFiles(parsed.files)
     return {
       repo,
+      remoteUrl: await this.remoteUrl(repo, parsed.head),
       head: parsed.head,
       detached: parsed.head === '(detached)',
       upstream: parsed.upstream,
@@ -416,13 +417,30 @@ export class GitFlow extends Service {
    */
   async remotes(sessionId: string): Promise<GitRemotesView> {
     const status = await this.status(sessionId)
-    const result = await this.git.runOk(status.repo, ['remote', '-v'])
+    const byName = await this.remoteUrls(status.repo)
+    return { head: status.head, remotes: [...byName].map(([name, url]) => ({ name, url })) }
+  }
+
+  /** Fetch URLs keyed by remote name, in git's own order. */
+  private async remoteUrls(repo: string): Promise<Map<string, string>> {
+    const result = await this.git.run(repo, ['remote', '-v'])
     const byName = new Map<string, string>()
+    if (result.exitCode !== 0) return byName
     for (const line of result.stdout.split('\n')) {
       const match = /^(\S+)\t(.*) \(fetch\)$/.exec(line)
       if (match !== null && !byName.has(match[1])) byName.set(match[1], match[2])
     }
-    return { head: status.head, remotes: [...byName].map(([name, url]) => ({ name, url })) }
+    return byName
+  }
+
+  /** Remote URL for `head`: its configured remote, else origin, else the first. */
+  private async remoteUrl(repo: string, head: string): Promise<string | undefined> {
+    const urls = await this.remoteUrls(repo)
+    const configured = head.startsWith('(')
+      ? ''
+      : (await this.git.run(repo, ['config', '--get', `branch.${head}.remote`])).stdout.trim()
+    const [first] = urls.values()
+    return urls.get(configured) ?? urls.get('origin') ?? first
   }
 
   /**
@@ -621,7 +639,7 @@ export class GitFlow extends Service {
 
   /**
    * Finish the current flow branch: merge it back (`--no-ff`), tag a release or
-   * hotfix, write its version, push, and delete the branch.
+   * hotfix, write its version, push, and delete the branch locally and on origin.
    *
    * Every check that can fail without side effects runs first: the worktree is
    * clean, the merge would not conflict, and the tag is free. Past that point
@@ -676,7 +694,22 @@ export class GitFlow extends Service {
     // Push is the one step that talks to the network; a failure here keeps every
     // local fact the run already produced.
     const pushed: string[] = []
-    const failure = await this.pushFinished(repo, targets, tagName, pushed)
+    let failure = await this.pushFinished(repo, targets, tagName, pushed)
+
+    // The pushed flow branch is cleaned up on origin too. Probe first so a
+    // branch that was never pushed does not fail the finish; a real deletion
+    // failure stops the run before the local branch goes away.
+    let remoteDeleted = false
+    if (failure === undefined) {
+      const lookup = await this.remoteGit.run(repo, ['ls-remote', '--heads', 'origin', `refs/heads/${branch}`])
+      if (lookup.exitCode !== 0) {
+        failure = { id: 'delete-remote', detail: describeFailure(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], lookup), ok: false }
+      } else if (lookup.stdout.trim().length > 0) {
+        const removal = await this.remoteGit.run(repo, ['push', 'origin', '--delete', branch])
+        if (removal.exitCode === 0) remoteDeleted = true
+        else failure = { id: 'delete-remote', detail: describeFailure(['push', 'origin', '--delete', branch], removal), ok: false }
+      }
+    }
 
     // The branch is only deleted with `-d`, so an unmerged branch is refused by git.
     let deleted = false
@@ -692,6 +725,7 @@ export class GitFlow extends Service {
       version: wroteVersion,
       pushed,
       deleted,
+      remoteDeleted,
       failure,
     }
   }

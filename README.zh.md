@@ -210,10 +210,11 @@ dsh 的 profile 目录本身就是一个 pnpm workspace（`pnpm-workspace.yaml` 
 | `release/` | `develop` | 生产分支 + `develop` | 是 |
 | `hotfix/` | 生产分支 | 生产分支 + `develop` | 是 |
 
-完成顺序：合并 → 打标签 → 提交 `package.json` 的 `version` → 推送分支与标签 → 删除本地分支。
+完成顺序：合并 → 打标签 → 提交 `package.json` 的 `version` → 推送分支与标签 → 删除分支（本地与 origin 远端）。
 
 - 仓库还没有 `develop` 时，「启动」会引导一键从生产分支（或当前分支）创建。
 - 合并、打标签、改版本号这些完成后不会自动回滚；推送失败会明确提示「本地已完成，但推送失败」，本地成果保留。
+- 远端存在该 flow 分支时用 `git push origin --delete` 删除（不用 force）；远端不存在则跳过；删除远端失败时保留本地分支并提示。
 - 能提前拦下的失败都在任何写操作之前检查：工作区不干净、标签已存在、目标分支不存在。
 - 合并冲突时保留冲突现场让你手动解决，不自动 `--abort` 丢弃改动。
 - 仓库根目录没有 `package.json`（非 Node 项目）时自动跳过改版本号这一步。

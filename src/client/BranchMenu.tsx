@@ -81,6 +81,8 @@ export interface BranchMenuProps {
   onDeleteBranch: (name: string) => void
   /** Copy a branch name to the clipboard. */
   onCopyBranchName: (name: string) => void
+  /** Copy the repository root path to the clipboard. */
+  onCopyRepoPath: (path: string) => void
   onNewBranch: () => void
   onCommit: () => void
   /** Push what is already committed, without opening the commit panel. */
@@ -165,6 +167,7 @@ export function BranchMenu(props: BranchMenuProps) {
 
   const rows = useMemo(() => buildRows(t, branches, filter), [t, branches, filter])
   const firstBranch = rows.find((row) => row.kind === 'branch' && row.name !== status.head)
+  const remoteUrl = status.remoteUrl
 
   const tooltip = status.files.length === 0
     ? t('chip.tooltip.clean', { branch: status.head })
@@ -178,16 +181,21 @@ export function BranchMenu(props: BranchMenuProps) {
     ? t('chip.aheadBehind', { ahead: status.ahead, behind: status.behind })
     : undefined
   const hints = [aheadBehind, unpushed, noUpstream].filter((part): part is string => part !== undefined)
+  const chipLabel = [
+    remoteUrl === undefined ? undefined : t('chip.repo', { repo: remoteUrl }),
+    tooltip,
+    ...hints,
+  ].filter((part): part is string => part !== undefined).join(' · ')
 
   return (
     <>
       <span ref={anchorRef} style={anchorStyle}>
         {/* The composer seat is a containing block for fixed descendants
             (will-change/container-type), so the bubble must portal to body. */}
-        <Tooltip label={[tooltip, ...hints].join(' · ')} portal>
+        <Tooltip label={chipLabel} portal>
           <Pill
             onClick={() => { props.onOpenChange(!open) }}
-            aria-label={[tooltip, ...hints].join(' · ')}
+            aria-label={chipLabel}
             aria-expanded={open}
             style={pillStyle}
           >
@@ -222,7 +230,7 @@ export function BranchMenu(props: BranchMenuProps) {
         <div
           ref={panelRef}
           role="dialog"
-          aria-label={tooltip}
+          aria-label={chipLabel}
           style={{ ...(placement ?? hidingStyle), ...panelStyle }}
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return
@@ -230,6 +238,29 @@ export function BranchMenu(props: BranchMenuProps) {
             props.onOpenChange(false)
           }}
         >
+          {remoteUrl === undefined ? (
+            <div style={repoRowStyle}>
+              <span style={repoTextStyle}>
+                <span style={repoLabelStyle}>{t('menu.repo')}</span>
+                <span style={repoPathStyle}>{t('menu.noRemote')}</span>
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="dsh-git-flow-repo-row"
+              style={repoRowStyle}
+              title={`${remoteUrl} · ${t('menu.copyRepoPath')}`}
+              aria-label={`${t('menu.repo')} ${remoteUrl} · ${t('menu.copyRepoPath')}`}
+              onClick={() => { props.onCopyRepoPath(remoteUrl) }}
+            >
+              <span style={repoTextStyle}>
+                <span style={repoLabelStyle}>{t('menu.repo')}</span>
+                <span style={repoPathStyle}>{remoteUrl}</span>
+              </span>
+              <span style={repoCopyIconStyle}><IconCopyOutlineRegular size={13} /></span>
+            </button>
+          )}
           <div style={searchRowStyle}>
             <Input
               icon={<IconSearchOutlineRegular size={14} />}
@@ -866,4 +897,39 @@ const flowBadgeStyle: CSSProperties = {
   lineHeight: '15px',
   color: 'var(--dsw-alias-label-secondary, currentColor)',
   background: 'var(--dsw-alias-bg-layer-2, rgba(127,127,127,0.14))',
+}
+/** Pinned panel header: names the repository and copies its full path. */
+const repoRowStyle: CSSProperties = {
+  flex: '0 0 auto',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  width: '100%',
+  padding: '8px 12px',
+  border: 'none',
+  borderBottom: '1px solid var(--dsw-alias-border-l3, rgba(127,127,127,0.16))',
+  color: 'var(--dsw-alias-label-primary, inherit)',
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
+}
+const repoTextStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 1, flex: '1 1 auto', minWidth: 0 }
+const repoLabelStyle: CSSProperties = {
+  fontSize: 11,
+  color: 'var(--dsw-alias-label-tertiary, currentColor)',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+}
+const repoPathStyle: CSSProperties = {
+  fontSize: 12,
+  color: 'var(--dsw-alias-label-primary, currentColor)',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+}
+const repoCopyIconStyle: CSSProperties = {
+  display: 'inline-flex',
+  flex: 'none',
+  color: 'var(--dsw-alias-label-tertiary, currentColor)',
 }
