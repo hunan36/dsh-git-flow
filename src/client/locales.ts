@@ -16,6 +16,7 @@ const zh = {
   'chip.tooltip.clean': '当前分支 {branch}，工作区干净',
   'chip.aheadBehind': '领先 {ahead}，落后 {behind}',
   'chip.unpushed': '有 {count} 个提交未推送',
+  'chip.repo': '仓库 {repo}',
   'menu.search': '搜索分支',
   'menu.local': '本地分支',
   'menu.remote': '仅在远端',
@@ -42,6 +43,8 @@ const zh = {
   'menu.contextCopyDone': '已复制分支名 {branch}',
   'menu.contextCopyFail': '复制到剪贴板失败',
   'menu.contextHint': '右键查看更多分支操作',
+  'menu.copyRepoPath': '复制仓库路径',
+  'menu.copyRepoPathDone': '已复制仓库路径',
   'flow.feature': '功能',
   'flow.release': '发布',
   'flow.hotfix': '热修复',
@@ -165,6 +168,10 @@ const zh = {
   'error.branchNotMerged': '分支还有未合并的提交，如确认删除请使用强制删除',
   'error.tagExists': '标签已经存在：{detail}',
   'error.gitflowBranchRequired': '当前分支不是功能、发布或热修复分支',
+  'error.copy': '复制',
+  'error.copied': '已复制',
+  'error.copyFail': '复制失败',
+  'error.close': '关闭',
 } as const
 
 /** English copy, keyed by the Chinese dictionary so the sets cannot drift. */
@@ -173,6 +180,7 @@ const en: Record<keyof typeof zh, string> = {
   'chip.tooltip.clean': 'Branch {branch}, working tree clean',
   'chip.aheadBehind': '{ahead} ahead, {behind} behind',
   'chip.unpushed': '{count} commits not pushed',
+  'chip.repo': 'Repository {repo}',
   'menu.search': 'Search branches',
   'menu.local': 'Local branches',
   'menu.remote': 'Remote only',
@@ -199,6 +207,8 @@ const en: Record<keyof typeof zh, string> = {
   'menu.contextCopyDone': 'Copied branch name {branch}',
   'menu.contextCopyFail': 'Could not copy to the clipboard',
   'menu.contextHint': 'Right-click for branch actions',
+  'menu.copyRepoPath': 'Copy repository path',
+  'menu.copyRepoPathDone': 'Copied repository path',
   'flow.feature': 'Feature',
   'flow.release': 'Release',
   'flow.hotfix': 'Hotfix',
@@ -322,6 +332,10 @@ const en: Record<keyof typeof zh, string> = {
   'error.branchNotMerged': 'The branch has unmerged commits; confirm a forced delete to remove it',
   'error.tagExists': 'That tag already exists: {detail}',
   'error.gitflowBranchRequired': 'This branch is not a feature, release, or hotfix branch',
+  'error.copy': 'Copy',
+  'error.copied': 'Copied',
+  'error.copyFail': 'Copy failed',
+  'error.close': 'Dismiss',
 }
 
 /** Both locales, in the shape `ctx.locale.register` validates. */
