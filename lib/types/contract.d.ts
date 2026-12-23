@@ -177,7 +177,7 @@ export interface GitFlowFinishRequest {
 }
 /** One step of a finish run, so the panel can report exactly what landed. */
 export interface GitFlowStepView {
-    /** Stable step id: `merge`, `tag`, `version`, `push`, `delete`. */
+    /** Stable step id: `merge`, `tag`, `version`, `push`, `delete-remote`, `delete-local`. */
     id: string;
     /** Human-readable outcome, already localized on the host side by the caller. */
     detail: string;

@@ -193,7 +193,11 @@ export function FinishFlowDialog(props: FinishFlowDialogProps) {
       const done = await gitApi.finishFlow({ sessionId, version: isRelease && version.trim().length > 0 ? version.trim() : undefined })
       if (done.failure !== undefined) {
         // Local facts survive a failed push, so say so rather than reporting a clean failure.
-        const key = done.failure.id === 'delete-remote' ? 'finish.remoteDeleteFail' : 'finish.partial'
+        const key = done.failure.id === 'delete-remote'
+          ? 'finish.remoteDeleteFail'
+          : done.failure.id === 'delete-local'
+            ? 'finish.localDeleteFail'
+            : 'finish.partial'
         props.notify(t(key, { branch: done.branch, detail: done.failure.detail }), true)
       } else {
         const parts = [t('finish.merged', { targets: done.mergedInto.join(', ') })]
@@ -213,7 +217,9 @@ export function FinishFlowDialog(props: FinishFlowDialogProps) {
   return (
     <Modal
       open
-      onClose={onClose}
+      // The request keeps running after this dialog closes; keep it open so the
+      // branch cannot be switched mid-flow.
+      onClose={() => { if (!busy) onClose() }}
       title={t('finish.title', { branch: state.head })}
       description={t('finish.description')}
       closeLabel={t('commit.cancel')}
