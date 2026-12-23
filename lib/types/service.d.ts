@@ -136,6 +136,10 @@ export declare class GitFlow extends Service {
      * @param sessionId - session whose workspace backs the repository.
      */
     remotes(sessionId: string): Promise<GitRemotesView>;
+    /** Fetch URLs keyed by remote name, in git's own order. */
+    private remoteUrls;
+    /** Remote URL for `head`: its configured remote, else origin, else the first. */
+    private remoteUrl;
     /**
      * Throw away the worktree and index changes for the selected paths: tracked
      * paths go back to HEAD (a staged addition is removed from the index and from

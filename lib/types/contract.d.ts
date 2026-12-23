@@ -27,6 +27,8 @@ export interface GitFileView {
 export interface GitStatusView {
     /** Repository top level, display only. */
     repo: string;
+    /** Fetch URL of the branch's remote, falling back to origin, then the first remote. */
+    remoteUrl?: string;
     /** Branch name, or `'(detached)'` / `'(unknown)'`. */
     head: string;
     detached: boolean;

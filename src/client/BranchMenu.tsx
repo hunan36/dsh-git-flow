@@ -167,8 +167,7 @@ export function BranchMenu(props: BranchMenuProps) {
 
   const rows = useMemo(() => buildRows(t, branches, filter), [t, branches, filter])
   const firstBranch = rows.find((row) => row.kind === 'branch' && row.name !== status.head)
-  // The chip names the repository so parallel sessions cannot be confused.
-  const repoName = status.repo.split(/[\\/]/).filter(Boolean).pop() ?? status.repo
+  const remoteUrl = status.remoteUrl
 
   const tooltip = status.files.length === 0
     ? t('chip.tooltip.clean', { branch: status.head })
@@ -182,7 +181,11 @@ export function BranchMenu(props: BranchMenuProps) {
     ? t('chip.aheadBehind', { ahead: status.ahead, behind: status.behind })
     : undefined
   const hints = [aheadBehind, unpushed, noUpstream].filter((part): part is string => part !== undefined)
-  const chipLabel = [t('chip.repo', { repo: status.repo }), tooltip, ...hints].join(' · ')
+  const chipLabel = [
+    remoteUrl === undefined ? undefined : t('chip.repo', { repo: remoteUrl }),
+    tooltip,
+    ...hints,
+  ].filter((part): part is string => part !== undefined).join(' · ')
 
   return (
     <>
@@ -197,8 +200,6 @@ export function BranchMenu(props: BranchMenuProps) {
             style={pillStyle}
           >
             <IconBranchOutlineRegular size={14} />
-            <span style={repoPrefixStyle}>{repoName}</span>
-            <span style={repoSlashStyle} aria-hidden>/</span>
             <span style={nameStyle}>{status.head}</span>
             {props.flow?.kind !== undefined && (
               <span style={flowBadgeStyle}>{t(`flow.${props.flow.kind}` as const)}</span>
@@ -237,20 +238,29 @@ export function BranchMenu(props: BranchMenuProps) {
             props.onOpenChange(false)
           }}
         >
-          <button
-            type="button"
-            className="dsh-git-flow-repo-row"
-            style={repoRowStyle}
-            title={`${status.repo} · ${t('menu.copyRepoPath')}`}
-            aria-label={t('menu.copyRepoPath')}
-            onClick={() => { props.onCopyRepoPath(status.repo) }}
-          >
-            <span style={repoTextStyle}>
-              <span style={repoRowNameStyle}>{repoName}</span>
-              <span style={repoPathStyle}>{status.repo}</span>
-            </span>
-            <span style={repoCopyIconStyle}><IconCopyOutlineRegular size={13} /></span>
-          </button>
+          {remoteUrl === undefined ? (
+            <div style={repoRowStyle}>
+              <span style={repoTextStyle}>
+                <span style={repoLabelStyle}>{t('menu.repo')}</span>
+                <span style={repoPathStyle}>{t('menu.noRemote')}</span>
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="dsh-git-flow-repo-row"
+              style={repoRowStyle}
+              title={`${remoteUrl} · ${t('menu.copyRepoPath')}`}
+              aria-label={`${t('menu.repo')} ${remoteUrl} · ${t('menu.copyRepoPath')}`}
+              onClick={() => { props.onCopyRepoPath(remoteUrl) }}
+            >
+              <span style={repoTextStyle}>
+                <span style={repoLabelStyle}>{t('menu.repo')}</span>
+                <span style={repoPathStyle}>{remoteUrl}</span>
+              </span>
+              <span style={repoCopyIconStyle}><IconCopyOutlineRegular size={13} /></span>
+            </button>
+          )}
           <div style={searchRowStyle}>
             <Input
               icon={<IconSearchOutlineRegular size={14} />}
@@ -731,24 +741,8 @@ const PANEL_MIN_HEIGHT = 180
 /** Floor for the context menu's clamped scroll area. */
 const MENU_MIN_HEIGHT = 120
 const anchorStyle: CSSProperties = { display: 'inline-flex' }
-const pillStyle: CSSProperties = { gap: 6, maxWidth: 300 }
+const pillStyle: CSSProperties = { gap: 6, maxWidth: 240 }
 const nameStyle: CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-/** Repository basename in the chip, quieter than the branch name. */
-const repoPrefixStyle: CSSProperties = {
-  flex: '0 1 auto',
-  minWidth: 0,
-  maxWidth: 110,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  fontSize: 12,
-  color: 'var(--dsw-alias-label-tertiary, currentColor)',
-}
-const repoSlashStyle: CSSProperties = {
-  flex: 'none',
-  fontSize: 12,
-  color: 'var(--dsw-alias-label-tertiary, currentColor)',
-}
 /**
  * Frosted menu surface shared by the anchored popover and the branch context
  * menu, so the two overlays read as the same layer of chrome.
@@ -920,10 +914,16 @@ const repoRowStyle: CSSProperties = {
   cursor: 'pointer',
 }
 const repoTextStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 1, flex: '1 1 auto', minWidth: 0 }
-const repoRowNameStyle: CSSProperties = { fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-const repoPathStyle: CSSProperties = {
+const repoLabelStyle: CSSProperties = {
   fontSize: 11,
   color: 'var(--dsw-alias-label-tertiary, currentColor)',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+}
+const repoPathStyle: CSSProperties = {
+  fontSize: 12,
+  color: 'var(--dsw-alias-label-primary, currentColor)',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',

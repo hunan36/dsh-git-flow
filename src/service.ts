@@ -125,6 +125,7 @@ export class GitFlow extends Service {
     const files = dedupeFiles(parsed.files)
     return {
       repo,
+      remoteUrl: await this.remoteUrl(repo, parsed.head),
       head: parsed.head,
       detached: parsed.head === '(detached)',
       upstream: parsed.upstream,
@@ -416,13 +417,30 @@ export class GitFlow extends Service {
    */
   async remotes(sessionId: string): Promise<GitRemotesView> {
     const status = await this.status(sessionId)
-    const result = await this.git.runOk(status.repo, ['remote', '-v'])
+    const byName = await this.remoteUrls(status.repo)
+    return { head: status.head, remotes: [...byName].map(([name, url]) => ({ name, url })) }
+  }
+
+  /** Fetch URLs keyed by remote name, in git's own order. */
+  private async remoteUrls(repo: string): Promise<Map<string, string>> {
+    const result = await this.git.run(repo, ['remote', '-v'])
     const byName = new Map<string, string>()
+    if (result.exitCode !== 0) return byName
     for (const line of result.stdout.split('\n')) {
       const match = /^(\S+)\t(.*) \(fetch\)$/.exec(line)
       if (match !== null && !byName.has(match[1])) byName.set(match[1], match[2])
     }
-    return { head: status.head, remotes: [...byName].map(([name, url]) => ({ name, url })) }
+    return byName
+  }
+
+  /** Remote URL for `head`: its configured remote, else origin, else the first. */
+  private async remoteUrl(repo: string, head: string): Promise<string | undefined> {
+    const urls = await this.remoteUrls(repo)
+    const configured = head.startsWith('(')
+      ? ''
+      : (await this.git.run(repo, ['config', '--get', `branch.${head}.remote`])).stdout.trim()
+    const [first] = urls.values()
+    return urls.get(configured) ?? urls.get('origin') ?? first
   }
 
   /**
