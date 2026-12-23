@@ -639,7 +639,7 @@ export class GitFlow extends Service {
 
   /**
    * Finish the current flow branch: merge it back (`--no-ff`), tag a release or
-   * hotfix, write its version, push, and delete the branch.
+   * hotfix, write its version, push, and delete the branch locally and on origin.
    *
    * Every check that can fail without side effects runs first: the worktree is
    * clean, the merge would not conflict, and the tag is free. Past that point
@@ -694,7 +694,22 @@ export class GitFlow extends Service {
     // Push is the one step that talks to the network; a failure here keeps every
     // local fact the run already produced.
     const pushed: string[] = []
-    const failure = await this.pushFinished(repo, targets, tagName, pushed)
+    let failure = await this.pushFinished(repo, targets, tagName, pushed)
+
+    // The pushed flow branch is cleaned up on origin too. Probe first so a
+    // branch that was never pushed does not fail the finish; a real deletion
+    // failure stops the run before the local branch goes away.
+    let remoteDeleted = false
+    if (failure === undefined) {
+      const lookup = await this.remoteGit.run(repo, ['ls-remote', '--heads', 'origin', `refs/heads/${branch}`])
+      if (lookup.exitCode !== 0) {
+        failure = { id: 'delete-remote', detail: describeFailure(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], lookup), ok: false }
+      } else if (lookup.stdout.trim().length > 0) {
+        const removal = await this.remoteGit.run(repo, ['push', 'origin', '--delete', branch])
+        if (removal.exitCode === 0) remoteDeleted = true
+        else failure = { id: 'delete-remote', detail: describeFailure(['push', 'origin', '--delete', branch], removal), ok: false }
+      }
+    }
 
     // The branch is only deleted with `-d`, so an unmerged branch is refused by git.
     let deleted = false
@@ -710,6 +725,7 @@ export class GitFlow extends Service {
       version: wroteVersion,
       pushed,
       deleted,
+      remoteDeleted,
       failure,
     }
   }

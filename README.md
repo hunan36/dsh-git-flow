@@ -212,10 +212,11 @@ hotfixes branch off production, and a finish merges back with `--no-ff`.
 | `release/` | `develop` | production + `develop` | yes |
 | `hotfix/` | production | production + `develop` | yes |
 
-A finish runs: merge, tag, commit the `package.json` `version`, push the branches and tag, delete the local branch.
+A finish runs: merge, tag, commit the `package.json` `version`, push the branches and tag, then delete the branch locally and on origin.
 
 - When `develop` does not exist yet, "Start" offers to create it from production (or the current branch).
 - Merges, tags, and version commits are not rolled back; a failed push reports "finished locally, but the push failed" and keeps the local result.
+- A remote flow branch is deleted with `git push origin --delete` (never forced); a branch that was never pushed is skipped; if deleting on origin fails the local branch is kept and the failure reported.
 - Everything that can be refused is checked before the first write: a dirty worktree, an existing tag, a missing target branch.
 - A merge conflict is left in place for you to resolve; nothing is aborted on your behalf.
 - A repository without a root `package.json` skips the version step instead of failing.
