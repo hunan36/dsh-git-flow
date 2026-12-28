@@ -49,6 +49,20 @@ interface FlowLayout {
   tagPrefix: string
 }
 
+/**
+ * DSH 0.4 moved a workspace's directory into its default environment:
+ * `Workspace.path` is gone and the directory is
+ * `registry.environments.mainDirectory(workspace.defaultEnvironmentId)`.
+ * The optional fields below model both the new and the legacy record without
+ * pinning the plugin's typings to one host release.
+ */
+interface EnvironmentAwareRegistry {
+  readonly environments?: { mainDirectory(id: string): string }
+}
+interface EnvironmentAwareWorkspace {
+  readonly defaultEnvironmentId?: string
+}
+
 /** A branch ref row from `for-each-ref`. */
 interface RefRow {
   full: string
@@ -867,12 +881,28 @@ export class GitFlow extends Service {
 
   /** Repository top level for one session's workspace. */
   private async resolveRepo(sessionId: string): Promise<string> {
-    const workspace = this.resolveWorkspace(sessionId)
-    const result = await this.git.run(workspace.path, ['rev-parse', '--show-toplevel'])
+    const directory = this.resolveDirectory(sessionId)
+    const result = await this.git.run(directory, ['rev-parse', '--show-toplevel'])
     if (result.exitCode !== 0) {
-      throw new GitError('git/not-a-repository', `${workspace.path} is not inside a git repository`)
+      throw new GitError('git/not-a-repository', `${directory} is not inside a git repository`)
     }
     return result.stdout.trim()
+  }
+
+  /**
+   * Directory a session's workspace starts in. Hosts with workspace
+   * environments (0.4+) answer from the default environment; older hosts keep
+   * the directory on `Workspace.path`.
+   */
+  private resolveDirectory(sessionId: string): string {
+    const workspace = this.resolveWorkspace(sessionId)
+    const registry = this.ctx.get('workspaceRegistry') as unknown as EnvironmentAwareRegistry | undefined
+    const environmentId = (workspace as unknown as EnvironmentAwareWorkspace).defaultEnvironmentId
+    if (registry?.environments !== undefined && environmentId !== undefined) {
+      return registry.environments.mainDirectory(environmentId)
+    }
+    if (typeof workspace.path === 'string') return workspace.path
+    throw new GitError('git/not-a-repository', 'this session has no registered workspace directory')
   }
 
   private resolveWorkspace(sessionId: string): Workspace {

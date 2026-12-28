@@ -280,9 +280,9 @@ pnpm build       # tsc -> lib/types/**，tsdown -> lib/index.js + lib/client.js
 
 ## 兼容性
 
-针对 `@deepseek-ai/dsh@0.1.6-alpha.2` 实测开发，peer/devDependencies 锁在该版本。dsh 尚在 alpha，
-`conversation.input.left`、`ctx.webServer.register`、`ctx.slots.inject` 等契约可能在小版本间漂移；
-升级 dsh 后请重跑构建并确认 `lib/client.js` 首行仍是 `window.__ModuleLoader__.load({ id: "@hunan36/dsh-git-flow"`。
+- DSH 0.4 起工作区不再持有 `path`，目录改为默认环境的主目录：`ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`。插件优先走这条新接口，旧宿主（保留 `Workspace.path`）仍会回退解析；`conversation.input.left`、`ctx.slots.inject`、`ctx.webServer.register`、`ctx.llm.stream` 等契约已在 `@deepseek-ai/dsh@0.4.0-rc.1` 上核对。
+- devDependencies 仍锁在 `0.2.1-rc.2`（npm 源上尚无 `0.4.0-rc.1` 的包），插件不依赖安装新的 dsh 包，构建产物直接匹配运行中的宿主契约。
+- 升级 dsh 后请重跑构建并确认 `lib/client.js` 首行仍是 `window.__ModuleLoader__.load({ id: "@hunan36/dsh-git-flow"`。
 
 ## 已知边界
 
