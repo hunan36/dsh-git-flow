@@ -279,7 +279,9 @@ Artifact contract:
 
 ## Compatibility
 
-Developed and verified against `@deepseek-ai/dsh@0.1.6-alpha.2`, with peer and dev dependencies pinned to it. dsh is still alpha, so contracts such as `conversation.input.left`, `ctx.webServer.register`, and `ctx.slots.inject` may drift between minor versions. After upgrading dsh, rebuild and confirm the first line of `lib/client.js` is still `window.__ModuleLoader__.load({ id: "@hunan36/dsh-git-flow"`.
+- Since DSH 0.4 a workspace no longer carries `path`; its directory is the default environment's main directory: `ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`. The plugin resolves through that API first and falls back to `Workspace.path` on older hosts. Contracts such as `conversation.input.left`, `ctx.slots.inject`, `ctx.webServer.register`, and `ctx.llm.stream` were checked against `@deepseek-ai/dsh@0.4.0-rc.1`.
+- devDependencies remain pinned to `0.2.1-rc.2` (no `0.4.0-rc.1` package is on the npm registry yet); the plugin does not depend on newer dsh packages at install time, and its built artifacts match the running host contracts.
+- After upgrading dsh, rebuild and confirm the first line of `lib/client.js` is still `window.__ModuleLoader__.load({ id: "@hunan36/dsh-git-flow"`.
 
 ## Known limits
 

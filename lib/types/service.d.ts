@@ -230,6 +230,12 @@ export declare class GitFlow extends Service {
     private collectDiff;
     /** Repository top level for one session's workspace. */
     private resolveRepo;
+    /**
+     * Directory a session's workspace starts in. Hosts with workspace
+     * environments (0.4+) answer from the default environment; older hosts keep
+     * the directory on `Workspace.path`.
+     */
+    private resolveDirectory;
     private resolveWorkspace;
     /**
      * Keep only the selected paths whose staged content differs from HEAD.
